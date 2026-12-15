@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('aq', {
   openManual: () => ipcRenderer.invoke('aq:manual'),
   openDrawer: (meta) => ipcRenderer.invoke('aq:open-drawer', meta),
   getDrawerMeta: () => ipcRenderer.invoke('aq:drawer-meta'),
+  listDrawnTemplates: () => ipcRenderer.invoke('aq:list-drawn-templates'),
+  saveDrawnTemplate: (tpl) => ipcRenderer.invoke('aq:save-drawn-template', tpl),
+  deleteDrawnTemplate: (id) => ipcRenderer.invoke('aq:delete-drawn-template', id),
   submitDrawnFish: (fish) => ipcRenderer.invoke('aq:submit-drawn-fish', fish),
   closeDrawer: () => ipcRenderer.invoke('aq:close-drawer'),
   onDrawnFish: (cb) => {

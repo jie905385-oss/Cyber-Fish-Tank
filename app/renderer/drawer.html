@@ -19,6 +19,14 @@
     </header>
 
     <main class="workspace">
+      <section class="library-section" aria-label="我的鱼库">
+        <div class="library-head">
+          <span class="section-label">我的鱼库</span>
+          <span id="library-count" class="library-count">0 / 24（单击编辑/调色 · 双击直接放入）</span>
+        </div>
+        <div class="library-strip" id="library-strip"></div>
+      </section>
+
       <section class="canvas-wrap">
         <div class="canvas-guide" aria-hidden="true">
           <span class="guide-tail">← 鱼尾</span>
@@ -48,10 +56,24 @@
 
       <section class="palette-row">
         <div class="swatches" id="swatches" role="group" aria-label="画笔颜色"></div>
-        <label class="custom-color" title="自定义颜色">
+        <label class="custom-color" title="自定义画笔颜色">
           <input type="color" id="color-picker" value="#6ef9ff" />
           <span>自选</span>
         </label>
+      </section>
+
+      <section class="recolor-row" aria-label="整体调色">
+        <span class="row-label">调色</span>
+        <div class="hue-wrap" title="拖动色相滑块整体变换鱼的颜色">
+          <span class="hue-label">色相</span>
+          <input type="range" id="hue-slider" min="-180" max="180" value="0" step="1" />
+          <span id="hue-val" class="hue-val">0°</span>
+        </div>
+        <div class="tint-wrap">
+          <input type="color" id="tint-picker" value="#ff7a00" title="选择目标染色的颜色" />
+          <button type="button" id="btn-tint" class="mini-btn" title="按所选颜色整体染一遍">换主色</button>
+          <button type="button" id="btn-reset-tone" class="mini-btn" title="还原调色前的原色" disabled>原色</button>
+        </div>
       </section>
 
       <section class="species-row">
@@ -62,6 +84,10 @@
           <button type="button" class="species-btn" data-species="shy">胆小</button>
           <button type="button" class="species-btn" data-species="guard">护卫</button>
         </div>
+        <label id="auto-save-wrap" class="auto-save-opt" title="新建手绘鱼放进鱼缸时自动存一份到鱼库">
+          <input type="checkbox" id="chk-auto-save" checked />
+          <span>放入时存鱼库</span>
+        </label>
       </section>
     </main>
 
@@ -69,6 +95,8 @@
       <span id="status-hint" class="hint">鱼头朝右画，游动时会自动转向</span>
       <div class="footer-btns">
         <button type="button" id="btn-cancel" class="btn-ghost">取消</button>
+        <button type="button" id="btn-update" class="btn-secondary" hidden>更新保存</button>
+        <button type="button" id="btn-save-tpl" class="btn-secondary">存到鱼库</button>
         <button type="button" id="btn-submit" class="btn-primary">放进鱼缸</button>
       </div>
     </footer>

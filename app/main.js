@@ -30,6 +30,8 @@ const DEFAULT_STATE = {
   satiety: 4,
   fishCount: 3,
   fish: [], // 每条鱼的种类/颜色 profile；旧存档没有，启动时按 fishCount 兼容
+  drawnTemplates: [], // 已保存的手绘鱼模板库，供随时重放、调色或修改
+  drawnMigrated: false, // 是否已将旧版缸内已有手绘鱼自动导入鱼库
   sandSeed: null, // 沙面纹理种子；旧存档没有时启动抽一次
   plants: [], // 水草的固定外形；旧存档没有时启动长一次
   alwaysOnTop: true,
@@ -78,6 +80,7 @@ function loadState() {
   } catch (err) {
   // 首次运行没有存档：用默认值
   }
+  migrateExistingDrawnFish()
 }
 
 function saveState() {
@@ -251,15 +254,65 @@ function createWindow() {
   })
 }
 
-const DRAWER_W = 432
-const DRAWER_H = 420
-const MAX_DRAWN_ART_LEN = 65536
+const DRAWER_W = 468
+const DRAWER_H = 548
+const MAX_DRAWN_ART_LEN = 131072
+const MAX_DRAWN_TEMPLATES = 24
+const ALLOWED_DRAWN_SPECIES = new Set(['clown', 'calm', 'shy', 'guard'])
 
 function sanitizeDrawnArt(art) {
   if (typeof art !== 'string') return ''
   if (!art.startsWith('data:image/png;base64,')) return ''
   if (art.length > MAX_DRAWN_ART_LEN) return ''
   return art
+}
+
+function normalizeDrawnPayload(payload) {
+  if (!payload || typeof payload !== 'object') return null
+  const art = sanitizeDrawnArt(payload.art)
+  if (!art) return null
+  const artW = Number.isFinite(payload.artW) ? Math.min(Math.max(payload.artW, 1), 8.5) : 5
+  const artH = Number.isFinite(payload.artH) ? Math.min(Math.max(payload.artH, 0.5), 4) : 2.5
+  const species = typeof payload.species === 'string' && ALLOWED_DRAWN_SPECIES.has(payload.species)
+    ? payload.species
+    : 'calm'
+  const color = typeof payload.color === 'string' && /^#[0-9a-f]{6}$/i.test(payload.color)
+    ? payload.color
+    : '#6ef9ff'
+  return { art, artW, artH, species, color }
+}
+
+function getDrawnTemplates() {
+  if (!Array.isArray(state.drawnTemplates)) return []
+  return state.drawnTemplates
+    .filter((t) => t && typeof t === 'object' && typeof t.id === 'string' && sanitizeDrawnArt(t.art))
+    .slice(0, MAX_DRAWN_TEMPLATES)
+}
+
+/** 一次性把存档里已养在缸内的手绘鱼收录到我的鱼库 */
+function migrateExistingDrawnFish() {
+  if (state.drawnMigrated) return
+  const list = getDrawnTemplates()
+  const seen = new Set(list.map((t) => t.art))
+  const fish = Array.isArray(state.fish) ? state.fish : []
+  let changed = false
+  const now = Date.now()
+  for (const f of fish) {
+    const clean = normalizeDrawnPayload(f)
+    if (!clean || seen.has(clean.art)) continue
+    seen.add(clean.art)
+    list.push({
+      id: 'tpl_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      ...clean,
+      createdAt: now,
+      updatedAt: now,
+    })
+    changed = true
+    if (list.length >= MAX_DRAWN_TEMPLATES) break
+  }
+  state.drawnTemplates = list
+  state.drawnMigrated = true
+  if (changed) saveState()
 }
 
 function placeDrawerWindow() {
@@ -1338,22 +1391,53 @@ function registerIpc() {
     return true
   })
 
+  ipcMain.handle('aq:list-drawn-templates', () => getDrawnTemplates())
+
+  ipcMain.handle('aq:save-drawn-template', (_e, payload) => {
+    const clean = normalizeDrawnPayload(payload)
+    if (!clean) return { ok: false, templates: getDrawnTemplates() }
+    const list = getDrawnTemplates()
+    const rawId = typeof payload.id === 'string' ? payload.id.trim().slice(0, 48) : ''
+    const idx = rawId ? list.findIndex((item) => item.id === rawId) : -1
+    const now = Date.now()
+    let saved
+    if (idx >= 0) {
+      saved = {
+        ...list[idx],
+        ...clean,
+        updatedAt: now,
+      }
+      list[idx] = saved
+    } else {
+      const id = 'tpl_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6)
+      saved = {
+        id,
+        ...clean,
+        createdAt: now,
+        updatedAt: now,
+      }
+      list.unshift(saved)
+      if (list.length > MAX_DRAWN_TEMPLATES) list.length = MAX_DRAWN_TEMPLATES
+    }
+    state.drawnTemplates = list
+    saveState()
+    return { ok: true, item: saved, templates: list }
+  })
+
+  ipcMain.handle('aq:delete-drawn-template', (_e, id) => {
+    if (typeof id !== 'string') return getDrawnTemplates()
+    const list = getDrawnTemplates().filter((item) => item.id !== id)
+    state.drawnTemplates = list
+    saveState()
+    return list
+  })
+
   ipcMain.handle('aq:submit-drawn-fish', (_e, payload) => {
-    if (!payload || typeof payload !== 'object') return false
-    const art = sanitizeDrawnArt(payload.art)
-    if (!art) return false
-    const artW = Number.isFinite(payload.artW) ? Math.min(Math.max(payload.artW, 1), 8.5) : 5
-    const artH = Number.isFinite(payload.artH) ? Math.min(Math.max(payload.artH, 0.5), 4) : 2.5
-    const allowedSpecies = new Set(['clown', 'calm', 'shy', 'guard'])
-    const species = typeof payload.species === 'string' && allowedSpecies.has(payload.species)
-      ? payload.species
-      : 'calm'
-    const color = typeof payload.color === 'string' && /^#[0-9a-f]{6}$/i.test(payload.color)
-      ? payload.color
-      : '#6ef9ff'
+    const clean = normalizeDrawnPayload(payload)
+    if (!clean) return false
 
     if (win && !win.isDestroyed()) {
-      win.webContents.send('aq:drawn-fish', { art, artW, artH, species, color })
+      win.webContents.send('aq:drawn-fish', clean)
       win.show()
     }
     if (drawerWin && !drawerWin.isDestroyed()) drawerWin.close()

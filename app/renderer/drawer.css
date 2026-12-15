@@ -30,6 +30,7 @@ body {
   background: rgba(10, 32, 38, 0.96);
   border-bottom: 1px solid rgba(110, 249, 255, 0.16);
   -webkit-app-region: drag;
+  flex-shrink: 0;
 }
 
 .title {
@@ -51,6 +52,7 @@ body {
   -webkit-app-region: no-drag;
   width: 24px;
   height: 24px;
+  padding: 0;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -68,16 +70,150 @@ body {
 .workspace {
   flex: 1;
   min-height: 0;
-  padding: 12px 14px 8px;
+  padding: 10px 14px 8px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
+}
+
+.library-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.section-label {
+  color: #8fd8d4;
+  font-weight: 600;
+}
+
+.library-count {
+  font-size: 10px;
+  color: #629b98;
+}
+
+.library-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 1px 4px;
+  min-height: 60px;
+}
+
+.library-strip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.library-strip::-webkit-scrollbar-thumb {
+  background: rgba(110, 249, 255, 0.25);
+  border-radius: 3px;
+}
+
+.tpl-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 66px;
+  height: 52px;
+  padding: 4px 4px 3px;
+  border-radius: 7px;
+  border: 1px solid rgba(110, 249, 255, 0.2);
+  background: rgba(8, 28, 34, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+}
+
+.tpl-card:hover {
+  border-color: rgba(110, 249, 255, 0.55);
+  background: rgba(16, 50, 58, 0.9);
+}
+
+.tpl-card.is-on {
+  border-color: #6ef9ff;
+  background: rgba(24, 72, 82, 0.72);
+  box-shadow: 0 0 8px rgba(110, 249, 255, 0.25);
+}
+
+.tpl-card.is-new {
+  justify-content: center;
+  gap: 2px;
+  border-style: dashed;
+  color: #8fd8d4;
+}
+
+.tpl-new-plus {
+  font-size: 16px;
+  line-height: 1;
+  color: #6ef9ff;
+}
+
+.tpl-new-text {
+  font-size: 10px;
+}
+
+.tpl-thumb {
+  width: 54px;
+  height: 30px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tpl-tag {
+  font-size: 9px;
+  line-height: 1;
+  color: #7eb8b5;
+}
+
+.tpl-del {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 120, 120, 0.55);
+  background: #1a1014;
+  color: #ff9a9a;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.tpl-card:hover .tpl-del {
+  opacity: 1;
+}
+
+.tpl-del:hover {
+  background: #8d2934;
+  color: #ffffff;
+}
+
+.library-empty {
+  font-size: 11px;
+  color: #548a87;
+  padding-left: 4px;
+  white-space: nowrap;
 }
 
 .canvas-wrap {
   position: relative;
   width: 100%;
-  height: 190px;
+  height: 184px;
   border-radius: 8px;
   border: 1px solid rgba(110, 249, 255, 0.28);
   background-color: #041013;
@@ -87,6 +223,7 @@ body {
   background-size: 18px 18px;
   overflow: hidden;
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
 }
 
 .canvas-guide {
@@ -178,8 +315,8 @@ button.is-on {
 }
 
 .swatch {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.16);
@@ -200,7 +337,8 @@ button.is-on {
   cursor: pointer;
 }
 
-.custom-color input[type='color'] {
+.custom-color input[type='color'],
+.tint-wrap input[type='color'] {
   width: 22px;
   height: 22px;
   padding: 0;
@@ -210,37 +348,133 @@ button.is-on {
   cursor: pointer;
 }
 
-.species-row {
+.recolor-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(10, 32, 38, 0.65);
+  border: 1px solid rgba(110, 249, 255, 0.14);
 }
 
 .row-label {
   font-size: 11px;
   color: #79b8b5;
+  flex-shrink: 0;
 }
 
-.species-opts {
+.hue-wrap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
+.hue-label {
+  font-size: 11px;
+  color: #8ec9c6;
+  flex-shrink: 0;
+}
+
+#hue-slider {
+  flex: 1;
+  min-width: 70px;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(
+    90deg,
+    #ff5555 0%,
+    #ffe255 17%,
+    #55ff77 33%,
+    #55ffff 50%,
+    #5577ff 67%,
+    #ff55ff 83%,
+    #ff5555 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+#hue-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #061519;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
+.hue-val {
+  width: 34px;
+  text-align: right;
+  font-size: 10px;
+  color: #9ed9d6;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.tint-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.species-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.species-opts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .species-btn {
-  padding: 3px 9px;
+  padding: 3px 8px;
   font-size: 11px;
   border-radius: 999px;
 }
 
+.auto-save-opt {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #89c4c1;
+  cursor: pointer;
+}
+
+.auto-save-opt[hidden] {
+  display: none;
+}
+
+.auto-save-opt input {
+  accent-color: #6ef9ff;
+  cursor: pointer;
+}
+
 .footer {
-  padding: 8px 14px 12px;
+  padding: 8px 14px 11px;
   border-top: 1px solid rgba(110, 249, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: rgba(5, 18, 22, 0.9);
+  flex-shrink: 0;
 }
 
 .hint {
@@ -258,12 +492,18 @@ button.is-on {
 .footer-btns {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .btn-ghost {
   background: transparent;
+}
+
+.btn-secondary {
+  background: rgba(24, 72, 82, 0.55);
+  border-color: rgba(110, 249, 255, 0.35);
+  color: #d6fffc;
 }
 
 .btn-primary {

@@ -7,7 +7,7 @@
 `v1.3.0` · MIT · Windows 10/11 x64 · [用户手册](用户手册.html)
 
 1.3 主题与效果：主题决定外壳和调色板，扫描线等效果可独立叠加；主题包放在游戏目录的 `plugins/themes`。
-手绘扩展：右键菜单「手绘一条鱼」可打开独立画板自由涂鸦鱼儿，放进鱼缸并持久存档。
+手绘扩展：右键菜单「手绘一条鱼」可打开独立画板自由涂鸦鱼儿，保存到「我的鱼库」，下次可直接放进鱼缸、手动调色或二次修改。
 
 ## 开发环境
 
@@ -62,9 +62,9 @@ cyber-aquarium/                  # 仓库根
 | 文件 | 职责 |
 | --- | --- |
 | `main.js` | 透明/无边框/置顶窗口、拖动与越界保护、尺寸切换、`state.json` 读写、画板弹窗管理、菜单 IPC、截图与自检 |
-| `preload.js` | `contextBridge` 暴露 `window.aq`：`load/save/dragStart/dragEnd/setSize/setTheme/setEffects/listThemePacks/openThemesFolder/setTop/openManual/openDrawer/getDrawerMeta/submitDrawnFish/closeDrawer/onDrawnFish/quit` |
+| `preload.js` | `contextBridge` 暴露 `window.aq`：`load/save/dragStart/dragEnd/setSize/setTheme/setEffects/listThemePacks/openThemesFolder/setTop/openManual/openDrawer/getDrawerMeta/listDrawnTemplates/saveDrawnTemplate/deleteDrawnTemplate/submitDrawnFish/closeDrawer/onDrawnFish/quit` |
 | `renderer/app.js` | 整个模拟与绘制：鱼/手绘鱼/螃蟹/水草/鱼食/气泡/爱心、`step`、`draw`、输入手势、菜单 DOM |
-| `renderer/drawer.*` | 独立手绘鱼画板：自由画笔、橡皮、赛博调色板、撤销、性格选择与透明图裁剪导出 |
+| `renderer/drawer.*` | 独立手绘鱼画板：自由画笔、橡皮、赛博调色板、我的鱼库、无损色相/换主色调色、性格选择与裁剪导出 |
 | `renderer/fish-data.js` | 品种、允许的 body 变体、配色样式、`BODY_SIZE` 体长系数；不含逻辑 |
 | `renderer/style.css` | 透明外壳、辉光、菜单样式 |
 | `tools/launcher.cs` | 启动器：找 runtime 和 app、检查纯英文路径、启动 Electron |
@@ -79,6 +79,7 @@ IPC 通道：
 | `aq:set-size` / `aq:theme` / `aq:effects` / `aq:top` | renderer → main | 尺寸 / 主题 / 叠加效果 / 置顶 |
 | `aq:theme-packs` / `aq:themes-folder` | renderer → main | 读取主题包列表 / 打开主题目录 |
 | `aq:open-drawer` / `aq:drawer-meta` / `aq:submit-drawn-fish` / `aq:close-drawer` | renderer → main | 打开/查询/提交/关闭手绘鱼画板 |
+| `aq:list-drawn-templates` / `aq:save-drawn-template` / `aq:delete-drawn-template` | renderer → main | 读取 / 保存与更新 / 删除我的鱼库模板 |
 | `aq:drawn-fish` | main → renderer | 将手绘鱼数据发回主鱼缸 |
 | `aq:manual` / `aq:quit` | renderer → main | 打开用户手册 / 退出 |
 
@@ -97,6 +98,7 @@ IPC 通道：
   "fish": [
     { "id": 1, "species": "clown", "bodyId": "clown-standard", "body": "><(((·>", "color": "#ff5a00", "paint": "clown", "accent": "#ffe9a8", "hue": 0, "greed": 1.1, "satiety": 72, "rest": false }
   ],
+  "drawnTemplates": [],
   "sandSeed": 421,
   "plants": [
     { "x": 12.4, "h": 6, "tone": 2, "amp": 2.5, "rate": 0.45, "bud": true }
@@ -110,7 +112,7 @@ IPC 通道：
 - 首次启动（没有存档）：SAT=4、3 条鱼、medium、透明外壳、置顶。
 - 每条鱼的种类、颜色样式、贪吃程度、睡姿和当前 SAT 存在 `fish` 里；重启不会换鱼。旧存档没有 `fish` 时按 `fishCount` 随机补一次，之后固定。
 - `sandSeed` / `plants` 保存沙面纹理和水草基础外形；旧存档没有时首次启动随机一次并写回，之后重启保持。摆动相位、鱼/螃蟹的运行时位置和姿态不存，重开后自然不同。只有「换一缸水草」会重新抽沙面、重长水草。
-- `body` / `color` 是显式存档，不再只从 `species` 推导；以后改品种表不会改老鱼的样子。`species` 决定行为，`body` 决定字形，配色字段决定颜色；手绘鱼额外保存 `art`（PNG DataURL）与 `artW`/`artH`。
+- `body` / `color` 是显式存档，不再只从 `species` 推导；以后改品种表不会改老鱼的样子。`species` 决定行为，`body` 决定字形，配色字段决定颜色；手绘鱼额外保存 `art`（PNG DataURL）与 `artW`/`artH`；保存的模板列表存在 `drawnTemplates`（最多 24 条）。
 - 窗口位置和尺寸也在这里；删掉文件即恢复默认。
 
 ## 行为模型
