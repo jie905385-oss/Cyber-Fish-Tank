@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:"
+    />
+    <title>手绘一条鱼</title>
+    <link rel="stylesheet" href="drawer.css" />
+  </head>
+  <body>
+    <header class="titlebar">
+      <div class="title">
+        <span class="title-glyph">&gt;&lt;(((·&gt;</span>
+        <span>手绘一条鱼</span>
+      </div>
+      <button id="btn-close" class="close-btn" type="button" title="关闭 (Esc)" aria-label="关闭">×</button>
+    </header>
+
+    <main class="workspace">
+      <section class="canvas-wrap">
+        <div class="canvas-guide" aria-hidden="true">
+          <span class="guide-tail">← 鱼尾</span>
+          <span class="guide-center">在这片区域画你的鱼</span>
+          <span class="guide-head">鱼头 →</span>
+        </div>
+        <canvas id="draw-canvas" width="360" height="180"></canvas>
+      </section>
+
+      <section class="toolbar">
+        <div class="tool-group" role="group" aria-label="绘图工具">
+          <button type="button" class="tool-btn is-on" data-tool="brush">画笔</button>
+          <button type="button" class="tool-btn" data-tool="eraser">橡皮</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="笔刷粗细">
+          <button type="button" class="size-btn" data-size="3" title="细">细</button>
+          <button type="button" class="size-btn is-on" data-size="6" title="中">中</button>
+          <button type="button" class="size-btn" data-size="11" title="粗">粗</button>
+        </div>
+
+        <div class="tool-group actions">
+          <button type="button" id="btn-undo" title="撤销 (Ctrl+Z)">撤销</button>
+          <button type="button" id="btn-clear" title="清空画布">清空</button>
+        </div>
+      </section>
+
+      <section class="palette-row">
+        <div class="swatches" id="swatches" role="group" aria-label="画笔颜色"></div>
+        <label class="custom-color" title="自定义颜色">
+          <input type="color" id="color-picker" value="#6ef9ff" />
+          <span>自选</span>
+        </label>
+      </section>
+
+      <section class="species-row">
+        <span class="row-label">性格</span>
+        <div class="species-opts" id="species-opts" role="radiogroup" aria-label="鱼的性格">
+          <button type="button" class="species-btn is-on" data-species="clown">粘人</button>
+          <button type="button" class="species-btn" data-species="calm">悠闲</button>
+          <button type="button" class="species-btn" data-species="shy">胆小</button>
+          <button type="button" class="species-btn" data-species="guard">护卫</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="status-hint" class="hint">鱼头朝右画，游动时会自动转向</span>
+      <div class="footer-btns">
+        <button type="button" id="btn-cancel" class="btn-ghost">取消</button>
+        <button type="button" id="btn-submit" class="btn-primary">放进鱼缸</button>
+      </div>
+    </footer>
+
+    <script src="drawer.js"></script>
+  </body>
+</html>
