@@ -4,36 +4,21 @@
 
 ![赛博鱼缸](shots/aquarium.png)
 
-`v1.3.0` · MIT · Windows 10/11 x64 · [Releases](https://github.com/PanXingcheng01/cyber-aquarium/releases) · [用户手册](用户手册.html)
+`v1.3.0` · MIT · Windows 10/11 x64 · [用户手册](用户手册.html)
 
 1.3 主题与效果：主题决定外壳和调色板，扫描线等效果可独立叠加；主题包放在游戏目录的 `plugins/themes`。
-
-## 下载与上手
-
-> 不想看代码，只想养鱼：按下面四步走。
-
-1. 打开 [Releases](https://github.com/PanXingcheng01/cyber-aquarium/releases)，在 **Assets** 里下载 `CyberAquarium-v1.3.0-setup.exe`（安装版）或 `CyberAquarium-v1.3.0-portable.zip`（便携版）。
-   - **不要下 `Source code`**，那是源码快照，不能直接玩。
-2. 解压到**纯英文路径**，例如 `D:\CyberAquarium`。
-   - 路径里只要有中文（或其它非英文字符），Electron 会直接崩溃；启动器会先弹窗提醒。
-3. 双击 `启动赛博鱼缸.exe`。
-   - 第一次启动 SAT 只有 4%，右键 →「撒一把鱼食」；想从头养就删掉 `%APPDATA%\cyber-aquarium\state.json`。
-4. 玩法看包里的 **`用户手册.html`**（图文、带目录，双击即开）和 **`快速上手.txt`**（一页纸 / FAQ）。
-
-> 更新已有安装：覆盖 `app/`、`启动赛博鱼缸.exe`、`快速上手.txt`、`用户手册.html`；`runtime/` 没换 Electron 时可以保留。`plugins/themes` 里玩家自己添加的主题不会被新包覆盖；不要删除整个 `plugins` 文件夹。存档在 `%APPDATA%\cyber-aquarium`，不会被覆盖。
-
-系统要求：Windows 10 / 11（64 位）；不用装 Node、不用联网、不需要管理员权限。程序没有数字签名，首次运行 SmartScreen 提示时选「更多信息 → 仍要运行」。
+手绘扩展：右键菜单「手绘一条鱼」可打开独立画板自由涂鸦鱼儿，放进鱼缸并持久存档。
 
 ## 开发环境
 
 程序本体在 `app/`，Electron 运行时单独放——**exe 所在整条路径必须是纯英文**。
 
 ```bat
-git clone https://github.com/PanXingcheng01/cyber-aquarium.git
-cd cyber-aquarium
+git clone https://github.com/jie905385-oss/Cyber-Fish-Tank.git
+cd Cyber-Fish-Tank
 ```
 
-1. 下载 Electron 45.x win32-x64，解压到 `runtime\`（能看到 `runtime\electron.exe` 即正确）。该目录约 285 MB，已在 `.gitignore` 中排除。
+1. 准备 Electron 45.x（本地 `runtime\version` 为 `45.6.2`）win32-x64，解压到 `runtime\`（能看到 `runtime\electron.exe` 即正确）。该目录已在 `.gitignore` 中排除。
 2. 不想放在项目里，就设环境变量 `AQ_RUNTIME` 指向别处的 runtime（同样必须纯英文）。
 3. 启动方式：
    - 双击根目录 `启动赛博鱼缸.exe`（启动器，自动找 `runtime\` 和 `app\`）
@@ -44,34 +29,46 @@ cd cyber-aquarium
 
 ```text
 cyber-aquarium/                  # 仓库根
-├── app/                          # 程序本体（与发布包 app/ 同名）
-│   ├── main.js                  # 主进程：窗口、拖动、尺寸、存档、IPC、截图/自检
+├── app/                         # 程序本体（与发布包 app/ 同名）
+│   ├── package.json             # 应用元信息与版本号（version）
+│   ├── main.js                  # 主进程：窗口、拖动、尺寸、存档、IPC、截图/自检、画板窗口
 │   ├── preload.js               # contextBridge → window.aq
 │   └── renderer/
 │       ├── index.html
 │       ├── style.css            # 透明背景、辉光、菜单
 │       ├── fish-data.js         # 品种 / body / 配色 / 体长系数数据
-│       └── app.js               # 模型、step、draw、输入、菜单
+│       ├── app.js               # 模型、step、draw、输入、菜单
+│       ├── drawer.html          # 手绘鱼画板窗口页面
+│       ├── drawer.css           # 手绘鱼画板样式
+│       └── drawer.js            # 手绘鱼画板绘图、裁剪与提交逻辑
+├── plugins/
+│   ├── README.md
+│   └── themes/                  # 自定义主题包目录（含模板与说明）
 ├── tools/
 │   ├── launcher.cs              # 启动器源码（csc 编译进 启动赛博鱼缸.exe）
-│   ├── build.cmd                 # 版本注入、runtime 瘦身、打 zip
+│   ├── build.cmd                # 版本注入、runtime 瘦身、打 zip
+│   ├── archive-dist.ps1         # 打包产物归档脚本
 │   └── launch-debug.cmd
-├── assets/aquarium.ico
+├── assets/
+│   ├── aquarium.ico
+│   └── aquarium-gray.ico
 ├── shots/                       # README 截图
-├── 用户手册.html                # 玩家图文手册
-├── 快速上手.txt                 # 玩家一页纸
-├── runtime/                     # Electron 45.3.2（gitignore）
+├── 启动赛博鱼缸.exe              # 启动器可执行文件
+├── 用户手册.html                 # 玩家图文手册
+├── 快速上手.txt                  # 玩家一页纸
+├── runtime/                     # Electron 45.6.2（gitignore）
 ```
 
 | 文件 | 职责 |
 | --- | --- |
-| `main.js` | 透明/无边框/置顶窗口、拖动与越界保护、尺寸切换、`state.json` 读写、菜单 IPC、截图与自检 |
-| `preload.js` | `contextBridge` 暴露 `window.aq`：`load/save/dragStart/dragEnd/setSize/setTheme/setTop/openManual/quit` |
-| `renderer/app.js` | 整个模拟与绘制：鱼/螃蟹/水草/鱼食/气泡/爱心、`step`、`draw`、输入手势、菜单 DOM |
+| `main.js` | 透明/无边框/置顶窗口、拖动与越界保护、尺寸切换、`state.json` 读写、画板弹窗管理、菜单 IPC、截图与自检 |
+| `preload.js` | `contextBridge` 暴露 `window.aq`：`load/save/dragStart/dragEnd/setSize/setTheme/setEffects/listThemePacks/openThemesFolder/setTop/openManual/openDrawer/getDrawerMeta/submitDrawnFish/closeDrawer/onDrawnFish/quit` |
+| `renderer/app.js` | 整个模拟与绘制：鱼/手绘鱼/螃蟹/水草/鱼食/气泡/爱心、`step`、`draw`、输入手势、菜单 DOM |
+| `renderer/drawer.*` | 独立手绘鱼画板：自由画笔、橡皮、赛博调色板、撤销、性格选择与透明图裁剪导出 |
 | `renderer/fish-data.js` | 品种、允许的 body 变体、配色样式、`BODY_SIZE` 体长系数；不含逻辑 |
 | `renderer/style.css` | 透明外壳、辉光、菜单样式 |
 | `tools/launcher.cs` | 启动器：找 runtime 和 app、检查纯英文路径、启动 Electron |
-| `tools/build.cmd` | 版本号注入、runtime 瘦身、打 zip、归档旧版 |
+| `tools/build.cmd` | 版本号注入、runtime 瘦身、打便携版 zip、调用 `archive-dist.ps1` 归档 |
 
 IPC 通道：
 
@@ -79,7 +76,10 @@ IPC 通道：
 | --- | --- | --- |
 | `aq:load` / `aq:save` | renderer → main | 读 / 写存档 |
 | `aq:drag-start` / `aq:drag-end` | renderer → main | 拖动开始 / 结束（主进程用 `setBounds` 跟指针） |
-| `aq:set-size` / `aq:theme` / `aq:top` | renderer → main | 尺寸 / 深色外壳 / 置顶 |
+| `aq:set-size` / `aq:theme` / `aq:effects` / `aq:top` | renderer → main | 尺寸 / 主题 / 叠加效果 / 置顶 |
+| `aq:theme-packs` / `aq:themes-folder` | renderer → main | 读取主题包列表 / 打开主题目录 |
+| `aq:open-drawer` / `aq:drawer-meta` / `aq:submit-drawn-fish` / `aq:close-drawer` | renderer → main | 打开/查询/提交/关闭手绘鱼画板 |
+| `aq:drawn-fish` | main → renderer | 将手绘鱼数据发回主鱼缸 |
 | `aq:manual` / `aq:quit` | renderer → main | 打开用户手册 / 退出 |
 
 ## 运行与存档
@@ -92,7 +92,7 @@ IPC 通道：
 ```json
 {
   "x": 0, "y": 0,
-  "size": "medium", "theme": "clear",
+  "size": "medium", "theme": "clear", "effects": [],
   "satiety": 72, "fishCount": 3,
   "fish": [
     { "id": 1, "species": "clown", "bodyId": "clown-standard", "body": "><(((·>", "color": "#ff5a00", "paint": "clown", "accent": "#ffe9a8", "hue": 0, "greed": 1.1, "satiety": 72, "rest": false }
@@ -110,7 +110,7 @@ IPC 通道：
 - 首次启动（没有存档）：SAT=4、3 条鱼、medium、透明外壳、置顶。
 - 每条鱼的种类、颜色样式、贪吃程度、睡姿和当前 SAT 存在 `fish` 里；重启不会换鱼。旧存档没有 `fish` 时按 `fishCount` 随机补一次，之后固定。
 - `sandSeed` / `plants` 保存沙面纹理和水草基础外形；旧存档没有时首次启动随机一次并写回，之后重启保持。摆动相位、鱼/螃蟹的运行时位置和姿态不存，重开后自然不同。只有「换一缸水草」会重新抽沙面、重长水草。
-- `body` / `color` 是显式存档，不再只从 `species` 推导；以后改品种表不会改老鱼的样子。`species` 决定行为，`body` 决定字形，配色字段决定颜色。
+- `body` / `color` 是显式存档，不再只从 `species` 推导；以后改品种表不会改老鱼的样子。`species` 决定行为，`body` 决定字形，配色字段决定颜色；手绘鱼额外保存 `art`（PNG DataURL）与 `artW`/`artH`。
 - 窗口位置和尺寸也在这里；删掉文件即恢复默认。
 
 ## 行为模型
@@ -241,7 +241,7 @@ IPC 通道：
 | 鱼食 | 下沉 1.6 格/s，寿命 45s（最后 3 秒闪），上限 24 颗；按体长 +2~5 SAT |
 | 饥饿衰减 | 基础 100/(5×3600) 每秒 + 游速消耗 |
 | 存档 | 每 5s |
-| 菜单项 | 11 组（`MENU_ITEMS`，尺寸行展开为 3 个按钮，DOM 共 13 个） |
+| 菜单项 | 12 组（`MENU_ITEMS`，尺寸行展开为 3 个按钮，DOM 共 14 个） |
 
 ## 更新历史
 
@@ -273,14 +273,10 @@ IPC 通道：
 <blockquote>
 
 <details>
-<summary><strong>v1.2.2</strong> · 安装版与启动器/文档命名</summary>
+<summary><strong>v1.2.2</strong> · 启动器与文档命名</summary>
 
-- 新增 Inno Setup 安装版：per-user、无需管理员，默认安装到 `%LOCALAPPDATA%\CyberAquarium`；安装位置页始终显示，非纯英文路径会拦截。
-- 桌面快捷方式名「赛博鱼缸」默认创建；开始菜单和开机自启默认不勾选。
-- 主程序文件改名为 `启动赛博鱼缸.exe`；帮助文档改为 `快速上手.txt` / `用户手册.html`。
-- 安装完成页展示 `快速上手.txt`；不再把 `.ico` 源文件放进安装目录。
-- 卸载入口为 `扔掉鱼缸.exe`，默认保留 `%APPDATA%\cyber-aquarium` 存档；真正卸载器藏在 `.uninstall\`。
-- 启动器与 setup 的文件属性同步：CompanyName 留空，产品名/描述/版权一致。
+- 主程序文件统一为 `启动赛博鱼缸.exe`；帮助文档为 `快速上手.txt` / `用户手册.html`。
+- 启动器的文件属性与 `app/package.json` 版本号保持同步。
 
 </details>
 
@@ -320,10 +316,8 @@ IPC 通道：
 <details>
 <summary><strong>v1.1.3</strong> · 解压文件名修复、源码目录统一</summary>
 
-- 打包从 Windows `tar -a` 改为 PowerShell `Compress-Archive`：zip 条目名按 UTF-8 写入，并设置 ZIP 的 UTF-8 标志（bit 11），修复部分解压工具把 `赛博鱼缸.exe` / `使用说明.txt` / `说明书.html` 显示成乱码的问题。
-- 源码目录 `cyber-aquarium/` 改为 `app/`，与发布包内的 `app/` 对齐；`tools/build.cmd`、`tools/launch-debug.cmd` 和文档里的路径同步。
-- `tools/重新打包.cmd` / `tools/启动赛博鱼缸-调试.cmd` 改为英文文件名，减少 cmd 和路径编码问题。
-- 使用说明补了存档路径的查找方式；更新步骤改为覆盖 `app/`、`赛博鱼缸.exe`、`使用说明.txt`、`说明书.html`，`runtime/` 可保留。
+- 打包从 Windows `tar -a` 改为 PowerShell `Compress-Archive`：zip 条目名按 UTF-8 写入，并设置 ZIP 的 UTF-8 标志（bit 11）。
+- 源码目录统一到 `app/`，与打包内的 `app/` 对齐；`tools/build.cmd`、`tools/launch-debug.cmd` 和文档里的路径同步。
 - 游戏逻辑不变。
 
 </details>
@@ -371,12 +365,11 @@ IPC 通道：
 <details>
 <summary><strong>v1.0.0</strong> · 2026-11-17（永久保留）</summary>
 
-- 最初的想法：在 Windows 桌面上放一块透明的玻璃，只看得见字符和那圈辉光。Electron 45.3.2 + Canvas 2D，55×22 个字符格、15fps。
+- 最初的想法：在 Windows 桌面上放一块透明的玻璃，只看得见字符和那圈辉光。Electron + Canvas 2D，55×22 个字符格、15fps。
 - 鱼会自己过日子：游、发呆、突然窜一下、睡觉；保底一条小丑鱼，最多 8 条。
 - 点水面撒鱼食，鱼会游过去吃；点鱼身上是戳它，会闪白窜走。
 - 沙面上有只小螃蟹：横着走、会夹人、会睡觉，不吃鱼食。
 - 拖透明的地方挪位置；位置、尺寸、外壳、饱食度都会记住。
-- 当时还是便携 zip + `启动赛博鱼缸.vbs` 启动，后来才换成内嵌图标的 `赛博鱼缸.exe`；v1.0.0 的 Release 永久保留。
 
 </details>
 
@@ -417,31 +410,17 @@ runtime\electron.exe app --fps
 | `--probe` / `--fps` / `--dump` | 字体墨迹 / 实测帧率 / 字符网格 |
 | `--sizetest` / `--snaptest` | 尺寸切换 / 贴边不吸附（内部回归） |
 
-## 打包与发布
-
-### 构建
+## 本地打包
 
 ```cmd
 :: 先关掉正在运行的鱼缸，否则 exe 被占用，启动器编译失败
 cmd /c tools\build.cmd build
 ```
 
-脚本会重新编译启动器、精简 runtime，生成带版本号的 portable zip。
+脚本会重新编译启动器、精简 `runtime`，生成 `dist\CyberAquarium-v<version>-portable.zip`，并由 `tools\archive-dist.ps1` 归档管理 `dist\` 中的版本包。
 
-### 版本更新规则
-
-- 版本号**唯一来源**：`app/package.json` 的 `version`。zip 名、`启动赛博鱼缸.exe` 文件属性、Release tag 自动一致，不要手改 exe。
-- 级别：`z` = 只调手感 / 修 bug / 改文案；`y` = 加了能感知的新功能；`x` = 整体重做 / 不兼容。
-
-| 变化 | 页面 | 说明 |
-| --- | --- | --- |
-| `z` 补丁 | **删旧页和 tag**，新建 | 列出这条 y 线的全部 z |
-| `y` 次版本 | 旧页保留，另开 | 只写本版 |
-| `x` 大版本 | 旧页保留，另开 | 只写本版 |
-
-- `v1.0.0` 是首个版本，永久保留。
-- 发布顺序：改 version → 同步 README 下载文件名 / `用户手册.html` 页脚（页脚只写 x.y）→ 自检 → 打包 → 解压到纯英文路径实测 → Release / 上传 / 核对 sha256。
-- Release 正文写清「下载 Assets 里的 zip，不是 Source code」「解压到纯英文路径」「首次启动 SAT=4」。
+- 版本号唯一来源：`app/package.json` 的 `version`。zip 名与 `启动赛博鱼缸.exe` 文件属性自动同步，不要手改 exe。
+- 同主次版本（`x.y`）只更新补丁号（`z`）时，`archive-dist.ps1` 会清理同 `x.y` 线的旧包；跨越 `x.y` 时旧包会归档到 `dist\history\vX.Y.Z\`。
 
 ## 已知限制
 
